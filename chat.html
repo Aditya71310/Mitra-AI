@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}AI Chat — {{ agent_name }}{% endblock %}
+{% block body_class %}chat-page{% endblock %}
+{% block main_class %}p-0{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+
+  <!-- Sidebar: Session list -->
+  <aside class="chat-sidebar" id="chat-sidebar">
+    <div class="sidebar-header">
+      <h6 class="fw-bold mb-0"><i class="bi bi-chat-dots-fill me-2 text-primary"></i>Conversations</h6>
+      <button class="btn btn-primary btn-sm rounded-pill" id="new-chat-btn">
+        <i class="bi bi-plus-lg me-1"></i>New
+      </button>
+    </div>
+
+    <!-- Language selector in sidebar -->
+    <div class="px-3 py-2 border-bottom">
+      <label class="form-label x-small text-muted mb-1">Conversation Language</label>
+      <select class="form-select form-select-sm" id="chat-lang-select">
+        {% for code, name in supported_languages.items() %}
+        <option value="{{ code }}" {% if code == current_user.preferred_lang %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="session-list" id="session-list">
+      {% for s in chat_sessions %}
+      <div class="session-item" data-sid="{{ s.id }}" onclick="loadSession({{ s.id }})">
+        <div class="session-title">{{ s.title }}</div>
+        <div class="session-meta">{{ s.updated_at.strftime('%d %b') }}</div>
+        <button class="session-delete btn btn-ghost btn-xs" onclick="deleteSession(event, {{ s.id }})">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+      {% endfor %}
+      {% if not chat_sessions %}
+      <p class="text-center text-muted small py-4">No conversations yet.<br/>Start a new chat!</p>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <div class="chat-main" id="chat-main">
+
+    <!-- Chat Topbar -->
+    <div class="chat-topbar">
+      <button class="btn btn-ghost btn-sm d-lg-none" id="sidebar-toggle">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <div class="d-flex align-items-center gap-2">
+        <div class="agent-avatar-sm"><i class="bi bi-mortarboard-fill"></i></div>
+        <div>
+          <div class="fw-semibold small">{{ agent_name }}</div>
+          <div class="x-small text-muted" id="agent-status">AI Job Mentor • Ready</div>
+        </div>
+      </div>
+      <div class="ms-auto d-flex gap-2">
+        <button class="btn btn-ghost btn-sm" id="clear-chat-btn" title="Clear chat">
+          <i class="bi bi-eraser-fill"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="chat-messages">
+      <!-- Welcome State (shown when no session active) -->
+      <div class="chat-welcome" id="chat-welcome">
+        <div class="agent-avatar-lg"><i class="bi bi-mortarboard-fill"></i></div>
+        <h5 class="fw-bold mt-3">Hello, I'm {{ agent_name }}! 👋</h5>
+        <p class="text-muted">Your AI-powered career mentor. I can help you find jobs, discover government schemes, build your resume, and grow your career — in your language.</p>
+
+        <!-- Quick Action Buttons -->
+        <div class="quick-actions-grid mt-4">
+          {% for action in quick_actions %}
+          <button class="quick-action-btn" onclick="sendQuickAction('{{ action.prompt }}')">
+            {{ action.label }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="typing-indicator d-none" id="typing-indicator">
+      <div class="agent-avatar-xs"><i class="bi bi-mortarboard-fill"></i></div>
+      <div class="typing-dots"><span></span><span></span><span></span></div>
+      <span class="small text-muted ms-2">Mitra is thinking…</span>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+      <div class="chat-input-wrapper">
+        <textarea
+          class="chat-input" id="chat-input"
+          placeholder="Ask me about jobs, schemes, skills, resume… (Press Enter to send)"
+          rows="1"
+          maxlength="1000"
+        ></textarea>
+        <div class="chat-input-actions">
+          <button class="btn btn-primary send-btn" id="send-btn" title="Send message">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+      <div class="chat-input-hints d-flex flex-wrap gap-2 mt-2 justify-content-center">
+        <span class="hint-chip" onclick="sendQuickAction('Find jobs near me')">🔍 Jobs</span>
+        <span class="hint-chip" onclick="sendQuickAction('What government schemes am I eligible for?')">📋 Schemes</span>
+        <span class="hint-chip" onclick="sendQuickAction('Suggest skill development courses for me')">📚 Courses</span>
+        <span class="hint-chip" onclick="sendQuickAction('Create my career roadmap')">🗺️ Roadmap</span>
+        <span class="hint-chip" onclick="sendQuickAction('Help me prepare for an interview')">🎤 Interview</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — {{ agent_name }}{% endblock %}
+{% block content %}
+<div class="page-container" style="max-width:760px">
+  <div class="page-header mb-4">
+    <h4 class="fw-bold mb-0">Edit Your Profile</h4>
+    <p class="text-muted small mb-0">The more complete your profile, the better your job and scheme matches.</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('profile.edit') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+    <!-- Personal Info -->
+    <div class="card-panel mb-4">
+      <h6 class="fw-semibold mb-3 text-primary"><i class="bi bi-person-fill me-2"></i>Personal Information</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" required value="{{ current_user.name }}"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ current_user.email or '' }}" placeholder="Optional"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Preferred Language</label>
+          <select name="preferred_lang" class="form-select">
+            {% for code, name in supported_languages.items() %}
+            <option value="{{ code }}" {% if code == current_user.preferred_lang %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Worker Type</label>
+          <select name="worker_type" class="form-select">
+            <option value="">-- Select your work type --</option>
+            {% for code, label in worker_type_labels.items() %}
+            <option value="{{ code }}" {% if profile and profile.worker_type == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <div class="card-panel mb-4">
+      <h6 class="fw-semibold mb-3 text-success"><i class="bi bi-geo-alt-fill me-2"></i>Location</h6>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-medium">City / Village</label>
+          <input type="text" name="location" class="form-control" value="{{ profile.location if profile else '' }}" placeholder="e.g. Nashik"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-medium">District</label>
+          <input type="text" name="district" class="form-control" value="{{ profile.district if profile else '' }}" placeholder="e.g. Nashik"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-medium">State</label>
+          <input type="text" name="state" class="form-control" value="{{ profile.state if profile else '' }}" placeholder="e.g. Maharashtra"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education & Experience -->
+    <div class="card-panel mb-4">
+      <h6 class="fw-semibold mb-3 text-warning"><i class="bi bi-mortarboard-fill me-2"></i>Education & Experience</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Education Level</label>
+          <select name="education" class="form-select">
+            <option value="">-- Select --</option>
+            {% for level in education_levels %}
+            <option {% if profile and profile.education == level %}selected{% endif %}>{{ level }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Preferred Job Type</label>
+          <select name="preferred_job_type" class="form-select">
+            <option value="">-- Select --</option>
+            {% for opt in job_type_options %}
+            <option {% if profile and profile.preferred_job_type == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-medium">Work Experience <small class="text-muted">(describe your past work briefly)</small></label>
+          <textarea name="work_experience" class="form-control" rows="3"
+                    placeholder="e.g. 5 years experience in construction as a mason. Worked on residential buildings in Mumbai.">{{ profile.work_experience if profile else '' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills & Certifications -->
+    <div class="card-panel mb-4">
+      <h6 class="fw-semibold mb-3 text-info"><i class="bi bi-tools me-2"></i>Skills & Certifications</h6>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-medium">Skills <small class="text-muted">(comma separated)</small></label>
+          <input type="text" name="skills" class="form-control"
+                 value="{{ profile.skills if profile else '' }}"
+                 placeholder="e.g. Masonry, Electrical Work, Driving, Cooking"/>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-medium">Certifications <small class="text-muted">(comma separated)</small></label>
+          <input type="text" name="certifications" class="form-control"
+                 value="{{ profile.certifications if profile else '' }}"
+                 placeholder="e.g. PMKVY Certificate, ITI, First Aid"/>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-medium">Interests <small class="text-muted">(what kind of work do you enjoy?)</small></label>
+          <input type="text" name="interests" class="form-control"
+                 value="{{ profile.interests if profile else '' }}"
+                 placeholder="e.g. Technology, Cooking, Teaching, Farming"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Languages Known <small class="text-muted">(comma separated)</small></label>
+          <input type="text" name="languages_known" class="form-control"
+                 value="{{ profile.languages_known if profile else '' }}"
+                 placeholder="e.g. Hindi, Marathi, English"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-medium">Monthly Income Range (₹)</label>
+          <select name="monthly_income_range" class="form-select">
+            <option value="">-- Select --</option>
+            {% for r in income_ranges %}
+            <option {% if profile and profile.monthly_income_range == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Info -->
+    <div class="card-panel mb-4">
+      <h6 class="fw-semibold mb-3 text-secondary"><i class="bi bi-info-circle-fill me-2"></i>Additional Information</h6>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-medium">Family Size</label>
+          <input type="number" name="family_size" class="form-control" min="1" max="20"
+                 value="{{ profile.family_size if profile and profile.family_size else '' }}"
+                 placeholder="Number of family members"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-medium">Do you have a Smartphone?</label>
+          <select name="has_smartphone" class="form-select">
+            <option value="yes" {% if profile and profile.has_smartphone %}selected{% endif %}>Yes</option>
+            <option value="no" {% if profile and not profile.has_smartphone %}selected{% endif %}>No</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-medium">Do you have a Vehicle?</label>
+          <select name="has_vehicle" class="form-select">
+            <option value="no" {% if not (profile and profile.has_vehicle) %}selected{% endif %}>No</option>
+            <option value="yes" {% if profile and profile.has_vehicle %}selected{% endif %}>Yes (Bike/Auto/Car)</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-medium">eShram Card Registered?</label>
+          <select name="eshram_registered" class="form-select">
+            <option value="no" {% if not (profile and profile.eshram_registered) %}selected{% endif %}>No</option>
+            <option value="yes" {% if profile and profile.eshram_registered %}selected{% endif %}>Yes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-3 justify-content-end">
+      <a href="{{ url_for('profile.view') }}" class="btn btn-ghost rounded-pill">Cancel</a>
+      <button type="submit" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-check-circle-fill me-2"></i>Save Profile
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

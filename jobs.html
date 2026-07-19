@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}My Jobs — {{ agent_name }}{% endblock %}
+{% block content %}
+<div class="page-container">
+  <div class="page-header mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Job Recommendations</h4>
+      <p class="text-muted small mb-0">Your saved jobs and application tracker</p>
+    </div>
+    <a href="{{ url_for('chat.index') }}" class="btn btn-primary rounded-pill">
+      <i class="bi bi-search me-1"></i> Find More Jobs
+    </a>
+  </div>
+
+  <!-- Tabs -->
+  <ul class="nav nav-pills mb-4 gap-2" id="jobTabs">
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#savedTab">
+        <i class="bi bi-bookmark-fill me-1"></i> Saved ({{ saved_jobs|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="pill" data-bs-target="#appsTab">
+        <i class="bi bi-send-fill me-1"></i> Applications ({{ applications|length }})
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- Saved Jobs -->
+    <div class="tab-pane fade show active" id="savedTab">
+      {% if saved_jobs %}
+      <div class="row g-3">
+        {% for job in saved_jobs %}
+        <div class="col-md-6 col-xl-4">
+          <div class="job-card h-100">
+            <div class="job-card-header">
+              <div>
+                <div class="job-title fw-semibold">{{ job.title }}</div>
+                <div class="job-company text-muted small">{{ job.company or 'Company not specified' }}</div>
+              </div>
+              <span class="badge bg-primary-soft text-primary">{{ job.job_type or 'Job' }}</span>
+            </div>
+            <div class="job-card-meta mt-2">
+              {% if job.location %}<span><i class="bi bi-geo-alt-fill text-muted me-1"></i>{{ job.location }}</span>{% endif %}
+              {% if job.salary %}<span><i class="bi bi-currency-rupee text-success me-1"></i>{{ job.salary }}</span>{% endif %}
+            </div>
+            {% if job.description %}
+            <p class="small text-muted mt-2 mb-2">{{ job.description[:100] }}…</p>
+            {% endif %}
+            <div class="job-card-actions d-flex gap-2 mt-auto">
+              {% if job.source_url %}
+              <a href="{{ job.source_url }}" target="_blank" class="btn btn-sm btn-primary flex-grow-1 rounded-3">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Apply
+              </a>
+              {% endif %}
+              <button class="btn btn-sm btn-outline-danger rounded-3" onclick="removeJob({{ job.id }}, this)">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state-large text-center py-5">
+        <i class="bi bi-briefcase text-muted fs-1"></i>
+        <h5 class="mt-3 text-muted">No saved jobs yet</h5>
+        <p class="text-muted">Ask Mitra to find jobs matching your skills and save them here.</p>
+        <a href="{{ url_for('chat.index') }}" class="btn btn-primary rounded-pill">
+          <i class="bi bi-chat-dots-fill me-1"></i>Find Jobs with AI
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Applications -->
+    <div class="tab-pane fade" id="appsTab">
+      {% if applications %}
+      <div class="card-panel">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-light">
+              <tr><th>Job Title</th><th>Company</th><th>Applied</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for app in applications %}
+            <tr>
+              <td class="fw-medium">{{ app.job_title }}</td>
+              <td class="text-muted">{{ app.company or '—' }}</td>
+              <td class="text-muted small">{{ app.applied_date.strftime('%d %b %Y') }}</td>
+              <td>
+                <select class="form-select form-select-sm status-select w-auto"
+                        data-app-id="{{ app.id }}"
+                        onchange="updateAppStatus({{ app.id }}, this.value)">
+                  {% for s in ['applied','interview','offered','rejected'] %}
+                  <option value="{{ s }}" {% if app.status == s %}selected{% endif %}>{{ s.title() }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td>
+                <span class="badge status-{{ app.status }}">{{ app.status.title() }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state-large text-center py-5">
+        <i class="bi bi-send text-muted fs-1"></i>
+        <h5 class="mt-3 text-muted">No applications tracked</h5>
+        <p class="text-muted">Track your job applications to never miss a follow-up.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function removeJob(jobId, btn) {
+  if (!confirm('Remove this saved job?')) return;
+  fetch(`/jobs/${jobId}/remove`, { method: 'POST', headers: { 'X-CSRFToken': getCsrfToken() } })
+    .then(() => btn.closest('.col-md-6, .col-xl-4').remove());
+}
+function updateAppStatus(appId, status) {
+  fetch(`/jobs/application/${appId}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+    body: JSON.stringify({ status }),
+  });
+}
+</script>
+{% endblock %}

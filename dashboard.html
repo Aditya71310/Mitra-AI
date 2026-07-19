@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ agent_name }}{% endblock %}
+{% block content %}
+<div class="page-container">
+
+  <!-- Page Header -->
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Career Dashboard</h4>
+      <p class="text-muted small mb-0">Welcome back, <strong>{{ current_user.name.split()[0] }}</strong>! Here's your career overview.</p>
+    </div>
+    <a href="{{ url_for('chat.index') }}" class="btn btn-primary rounded-pill">
+      <i class="bi bi-chat-dots-fill me-1"></i> Ask Mitra AI
+    </a>
+  </div>
+
+  <!-- Profile Completion Banner -->
+  {% if profile_completion < 70 %}
+  <div class="alert alert-warning-soft d-flex align-items-center gap-3 mb-4 rounded-3">
+    <i class="bi bi-person-exclamation fs-3 text-warning"></i>
+    <div class="flex-grow-1">
+      <strong>Complete your profile</strong> to get better job recommendations!
+      <div class="progress mt-1" style="height:6px;">
+        <div class="progress-bar bg-warning" style="width:{{ profile_completion }}%"></div>
+      </div>
+    </div>
+    <a href="{{ url_for('profile.edit') }}" class="btn btn-warning btn-sm rounded-pill">Complete ({{ profile_completion }}%)</a>
+  </div>
+  {% endif %}
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-primary">
+        <div class="stat-card-icon"><i class="bi bi-briefcase-fill"></i></div>
+        <div class="stat-card-value">{{ applied_jobs }}</div>
+        <div class="stat-card-label">Jobs Applied</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-success">
+        <div class="stat-card-icon"><i class="bi bi-bookmark-fill"></i></div>
+        <div class="stat-card-value">{{ saved_jobs }}</div>
+        <div class="stat-card-label">Saved Jobs</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-warning">
+        <div class="stat-card-icon"><i class="bi bi-book-fill"></i></div>
+        <div class="stat-card-value">{{ courses_done }}/{{ courses_total }}</div>
+        <div class="stat-card-label">Courses Done</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-info">
+        <div class="stat-card-icon"><i class="bi bi-bell-fill"></i></div>
+        <div class="stat-card-value">{{ unread_notifs }}</div>
+        <div class="stat-card-label">Notifications</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left Column -->
+    <div class="col-lg-8">
+
+      <!-- Skill Progress -->
+      <div class="card-panel mb-4">
+        <div class="panel-header">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-graph-up me-2 text-primary"></i>Skill Progress</h6>
+          <a href="{{ url_for('skills.index') }}" class="btn btn-sm btn-ghost text-primary">View All</a>
+        </div>
+        <div class="panel-body">
+          {% if recent_courses %}
+          {% for course in recent_courses %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-medium">{{ course.course_name[:40] }}</span>
+              <span class="badge {{ 'bg-success' if course.completed else 'bg-primary-soft text-primary' }}">
+                {{ '✓ Done' if course.completed else course.progress_pct|string + '%' }}
+              </span>
+            </div>
+            <div class="progress" style="height:6px;">
+              <div class="progress-bar {{ 'bg-success' if course.completed else 'bg-primary' }}"
+                   style="width:{{ course.progress_pct }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="empty-state py-3">
+            <i class="bi bi-book text-muted fs-2"></i>
+            <p class="text-muted small mt-2">No courses enrolled yet. <a href="{{ url_for('chat.index') }}">Ask Mitra</a> to suggest courses.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recent Job Applications -->
+      <div class="card-panel mb-4">
+        <div class="panel-header">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-briefcase me-2 text-success"></i>Recent Applications</h6>
+          <a href="{{ url_for('jobs.index') }}" class="btn btn-sm btn-ghost text-success">View All</a>
+        </div>
+        <div class="panel-body p-0">
+          {% if recent_apps %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Job</th><th>Company</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+              {% for app in recent_apps %}
+              <tr>
+                <td class="fw-medium small">{{ app.job_title[:25] }}</td>
+                <td class="text-muted small">{{ app.company or '—' }}</td>
+                <td>
+                  <span class="badge status-{{ app.status }}">{{ app.status.title() }}</span>
+                </td>
+                <td class="text-muted small">{{ app.applied_date.strftime('%d %b') }}</td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state py-3">
+            <i class="bi bi-briefcase text-muted fs-2"></i>
+            <p class="text-muted small mt-2">No applications yet. <a href="{{ url_for('chat.index') }}">Find jobs</a> with Mitra.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Career Growth Chart -->
+      <div class="card-panel">
+        <div class="panel-header">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-bar-chart-fill me-2 text-info"></i>Career Growth Insights</h6>
+        </div>
+        <div class="panel-body">
+          <canvas id="careerChart" height="140"></canvas>
+        </div>
+      </div>
+
+    </div><!-- /Left -->
+
+    <!-- Right Column -->
+    <div class="col-lg-4">
+
+      <!-- Quick Actions -->
+      <div class="card-panel mb-4">
+        <div class="panel-header"><h6 class="fw-semibold mb-0"><i class="bi bi-lightning-fill me-2 text-warning"></i>Quick Actions</h6></div>
+        <div class="panel-body d-grid gap-2">
+          <a href="{{ url_for('chat.index') }}" class="btn btn-outline-primary btn-sm text-start rounded-3">
+            <i class="bi bi-search me-2"></i>Find Jobs Near Me
+          </a>
+          <a href="{{ url_for('schemes.index') }}" class="btn btn-outline-success btn-sm text-start rounded-3">
+            <i class="bi bi-bank2 me-2"></i>Check Scheme Eligibility
+          </a>
+          <a href="{{ url_for('skills.index') }}" class="btn btn-outline-warning btn-sm text-start rounded-3">
+            <i class="bi bi-book me-2"></i>Enroll in a Course
+          </a>
+          <a href="{{ url_for('resume.index') }}" class="btn btn-outline-info btn-sm text-start rounded-3">
+            <i class="bi bi-file-earmark-person me-2"></i>Build My Resume
+          </a>
+        </div>
+      </div>
+
+      <!-- Relevant Schemes -->
+      <div class="card-panel mb-4">
+        <div class="panel-header">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-bank2 me-2 text-success"></i>Schemes for You</h6>
+          <a href="{{ url_for('schemes.index') }}" class="btn btn-sm btn-ghost text-success">All Schemes</a>
+        </div>
+        <div class="panel-body">
+          {% for scheme in relevant_schemes %}
+          <div class="scheme-pill mb-2">
+            <div class="scheme-pill-title">{{ scheme.name }}</div>
+            <div class="scheme-pill-desc small text-muted">{{ scheme.benefit[:60] }}…</div>
+            <a href="{{ scheme.link }}" target="_blank" class="scheme-pill-link">Learn more <i class="bi bi-arrow-up-right"></i></a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Recent Notifications -->
+      <div class="card-panel">
+        <div class="panel-header">
+          <h6 class="fw-semibold mb-0"><i class="bi bi-bell-fill me-2 text-danger"></i>Notifications</h6>
+        </div>
+        <div class="panel-body p-0">
+          {% for n in recent_notifs %}
+          <div class="notif-item {{ 'unread' if not n.is_read else '' }}">
+            <div class="notif-title small fw-medium">{{ n.title }}</div>
+            <div class="notif-msg x-small text-muted">{{ n.message[:60] }}</div>
+            <div class="notif-time x-small text-muted">{{ n.created_at.strftime('%d %b, %H:%M') }}</div>
+          </div>
+          {% else %}
+          <div class="empty-state py-3">
+            <i class="bi bi-bell text-muted"></i>
+            <p class="text-muted small mt-1">No notifications yet.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div><!-- /Right -->
+  </div><!-- /row -->
+</div><!-- /page-container -->
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const ctx = document.getElementById('careerChart');
+if (ctx) {
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets: [{
+        label: 'Skills',
+        data: [10, 20, {{ skill_progress//2 }}, {{ skill_progress//2 + 10 }}, {{ skill_progress }}, {{ skill_progress }}],
+        borderColor: '#3b82d4',
+        backgroundColor: 'rgba(59,130,212,0.08)',
+        fill: true,
+        tension: 0.4,
+      },{
+        label: 'Applications',
+        data: [0, 1, {{ applied_jobs//3 }}, {{ applied_jobs//2 }}, {{ applied_jobs }}, {{ applied_jobs }}],
+        borderColor: '#22c55e',
+        backgroundColor: 'rgba(34,197,94,0.08)',
+        fill: true,
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

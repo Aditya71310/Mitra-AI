@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{{ agent_name }} — Your AI Career Mentor{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block main_class %}p-0{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-bg-pattern"></div>
+  <div class="container py-5">
+    <div class="row align-items-center min-vh-100 py-5">
+      <div class="col-lg-6 text-center text-lg-start">
+        <div class="hero-badge mb-3 animate-fadeup">
+          <i class="bi bi-stars me-1"></i> Powered by IBM Watsonx.ai Granite
+        </div>
+        <h1 class="hero-title animate-fadeup delay-1">
+          Your AI-Powered<br/>
+          <span class="text-gradient">Career Mentor</span><br/>
+          for Every Worker
+        </h1>
+        <p class="hero-subtitle text-muted mt-3 mb-4 animate-fadeup delay-2">
+          Get personalized job recommendations, government scheme guidance, skill development courses,
+          and career roadmaps — in your own language, for free.
+        </p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start animate-fadeup delay-3">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow">
+            <i class="bi bi-rocket-takeoff-fill me-2"></i>Get Started Free
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+          </a>
+        </div>
+
+        <!-- Language Pills -->
+        <div class="mt-4 animate-fadeup delay-4">
+          <small class="text-muted me-2">Available in:</small>
+          {% for code, name in supported_languages.items() %}
+          <span class="badge bg-light text-dark border me-1 mb-1">{{ name.split('(')[0].strip() }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Hero graphic / stats -->
+      <div class="col-lg-6 mt-5 mt-lg-0 animate-fadein">
+        <div class="hero-card-grid">
+          <div class="hero-stat-card">
+            <div class="stat-icon bg-primary-soft"><i class="bi bi-briefcase-fill text-primary"></i></div>
+            <div><div class="stat-num">10,000+</div><div class="stat-label">Job Opportunities</div></div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="stat-icon bg-success-soft"><i class="bi bi-bank2 text-success"></i></div>
+            <div><div class="stat-num">50+</div><div class="stat-label">Govt Schemes</div></div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="stat-icon bg-warning-soft"><i class="bi bi-book-fill text-warning"></i></div>
+            <div><div class="stat-num">300+</div><div class="stat-label">Free Courses</div></div>
+          </div>
+          <div class="hero-stat-card">
+            <div class="stat-icon bg-info-soft"><i class="bi bi-translate text-info"></i></div>
+            <div><div class="stat-num">10</div><div class="stat-label">Languages</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Worker Types Section -->
+<section class="py-5 bg-light-custom">
+  <div class="container">
+    <h2 class="text-center fw-bold mb-2">Built for Every Informal Worker</h2>
+    <p class="text-center text-muted mb-5">Personalized career guidance for India's 450+ million informal workforce</p>
+    <div class="row g-3 justify-content-center">
+      {% set worker_icons = {
+        'daily_wage_laborer':'hammer','artisan':'palette-fill',
+        'gig_worker':'phone-fill','farmer':'tree-fill',
+        'street_vendor':'shop','domestic_worker':'house-heart-fill',
+        'driver':'car-front-fill','self_employed':'person-workspace'
+      } %}
+      {% for code, label in [
+        ('daily_wage_laborer','Daily Wage Laborer'),
+        ('artisan','Artisan'),
+        ('gig_worker','Gig Worker'),
+        ('farmer','Farmer'),
+        ('street_vendor','Street Vendor'),
+        ('domestic_worker','Domestic Worker'),
+        ('driver','Driver'),
+        ('self_employed','Self-Employed')
+      ] %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-3">
+        <a href="{{ url_for('auth.register') }}" class="text-decoration-none">
+          <div class="worker-card text-center p-3">
+            <div class="worker-icon mx-auto mb-2"><i class="bi bi-{{ worker_icons[code] }}"></i></div>
+            <div class="worker-label">{{ label }}</div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="text-center fw-bold mb-5">Everything You Need to Grow</h2>
+    <div class="row g-4">
+      {% set features = [
+        ('briefcase-fill','Job Recommendations','Get AI-matched job openings near you based on your skills and location.','primary'),
+        ('bank2','Government Schemes','Discover schemes like PM SVANidhi, PMKVY, eShram, and more you qualify for.','success'),
+        ('book-fill','Skill Development','Free courses and certifications to upgrade your skills and earn more.','warning'),
+        ('map-fill','Career Roadmap','Step-by-step plan to reach your career goals with realistic timelines.','info'),
+        ('file-earmark-person-fill','Resume Builder','Create a professional resume in minutes with AI assistance.','danger'),
+        ('translate','10 Languages','Chat and get guidance in Hindi, Marathi, Tamil, Telugu, and more.','secondary')
+      ] %}
+      {% for icon, title, desc, color in features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card h-100">
+          <div class="feature-icon bg-{{ color }}-soft mb-3"><i class="bi bi-{{ icon }} text-{{ color }}"></i></div>
+          <h5 class="fw-semibold">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section py-5">
+  <div class="container text-center">
+    <h2 class="fw-bold text-white mb-3">Start Your Career Journey Today</h2>
+    <p class="text-white-50 mb-4">Free forever. No documents required. Just your phone number.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg rounded-pill px-5 fw-semibold">
+      <i class="bi bi-person-plus-fill me-2"></i>Create Free Account
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block footer %}
+<footer class="py-4 bg-dark text-center">
+  <span class="text-muted small">{{ agent_name }} &copy; {{ current_year }} — Powered by IBM Watsonx.ai Granite</span>
+</footer>
+{% endblock %}
